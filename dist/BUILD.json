@@ -7,7 +7,7 @@
     "ldid": "7aff51035fba2359effa723ea67f3f970513ec85c7c0a3590e9841a07bf0ce51"
   },
   "inputs": {
-    "src/Auto115.m": "51c76e4b34887e05b408327a176059d143baff523220623fff922f55aafd36f9",
+    "src/Auto115.m": "15caab09cdf2143a5b802de5138ef8b84e308b3ffe8bc1ea7a691541f202b6cb",
     "src/WakeState.h": "4875d51b35d26b2473473e15955357b62c01e24ebf939368dc75b78305218438",
     "src/auto.js": "14b60ae1f707ba219eb939c522ed30bab98870fa8a4634d113eb2e5c15b2674b",
     "tools/build.py": "17ad5208b5dd6355307b81ff17b099d0cda565d4c55bef1c02567f1250339601",
@@ -17,7 +17,7 @@
   "slices": [
     {
       "arch": "arm64",
-      "sha256": "be84f980b5ea53c8443eeb4e8db0085dcc64fdb764456929b64cc0b201b066dc",
+      "sha256": "70858718ae400c82cb9bddc9a56d6c5aac87b5367f2c609738f38cbe8fe7363f",
       "auth_relocs": 0,
       "loads": [
         {
@@ -48,7 +48,7 @@
     },
     {
       "arch": "arm64e",
-      "sha256": "4fb193816d7cd660a27a11f911bfbf38543cd781345b70ae38b6a9bceb091fc5",
+      "sha256": "ea0985ddb716ec544751ca30d9c31e6b8d69f2690cffe6f7e915f537597e8550",
       "auth_relocs": 54,
       "loads": [
         {
@@ -92,8 +92,8 @@
       0
     ]
   ],
-  "dylib_sha256": "be84f980b5ea53c8443eeb4e8db0085dcc64fdb764456929b64cc0b201b066dc",
-  "fat_sha256": "b04cb8e69ffce9280c90f5beac097de639dfc3b6391cf37b33dc2819b74763d8",
-  "thin_size": 107792,
-  "size": 238864
+  "dylib_sha256": "70858718ae400c82cb9bddc9a56d6c5aac87b5367f2c609738f38cbe8fe7363f",
+  "fat_sha256": "db0630db9927945a1d1ade31ecc06a94eb220b06f90e61ed0f9a609eb4bd7070",
+  "thin_size": 107824,
+  "size": 238896
 }

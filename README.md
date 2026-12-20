@@ -6,8 +6,8 @@
 
 | 文件 | 用途 | SHA-256 |
 |---|---|---|
-| `dist/Auto115.dylib` | **推荐**，thin arm64，用于 IPA 注入和重签 | `be84f980b5ea53c8443eeb4e8db0085dcc64fdb764456929b64cc0b201b066dc` |
-| `dist/Auto115.fat.dylib` | arm64 + arm64e 双架构，注入工具支持 fat dylib 时可选 | `b04cb8e69ffce9280c90f5beac097de639dfc3b6391cf37b33dc2819b74763d8` |
+| `dist/Auto115.dylib` | **推荐**，thin arm64，用于 IPA 注入和重签 | `70858718ae400c82cb9bddc9a56d6c5aac87b5367f2c609738f38cbe8fe7363f` |
+| `dist/Auto115.fat.dylib` | arm64 + arm64e 双架构，注入工具支持 fat dylib 时可选 | `db0630db9927945a1d1ade31ecc06a94eb220b06f90e61ed0f9a609eb4bd7070` |
 
 ad-hoc 签名仅用于校验二进制结构。**必须使用你选择的注入/重签方式把 dylib 和整个 IPA 一起重新签名**，再把重签后的 IPA 安装到免越狱设备。本产物不是可直接安装的 IPA；没有把它安装到手机，也没有发布修改后的 115 App。
 

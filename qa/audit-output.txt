@@ -1,3 +1,3 @@
-[PASS] Auto115.dylib arches ['0x0'] sha256 be84f980b5ea53c8443eeb4e8db0085dcc64fdb764456929b64cc0b201b066dc
-[PASS] Auto115.fat.dylib arches ['0x0', '0x80000002'] sha256 b04cb8e69ffce9280c90f5beac097de639dfc3b6391cf37b33dc2819b74763d8
+[PASS] Auto115.dylib arches ['0x0'] sha256 70858718ae400c82cb9bddc9a56d6c5aac87b5367f2c609738f38cbe8fe7363f
+[PASS] Auto115.fat.dylib arches ['0x0', '0x80000002'] sha256 db0630db9927945a1d1ade31ecc06a94eb220b06f90e61ed0f9a609eb4bd7070
 [PASS] no jailbreak framework imports; no extra page-modification feature; script and signatures checked

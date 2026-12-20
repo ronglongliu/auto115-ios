@@ -18,8 +18,8 @@
 
 ## 产物
 
-- `dist/Auto115.dylib`：thin arm64（107,792 字节，SHA-256 `be84f980b5ea53c8443eeb4e8db0085dcc64fdb764456929b64cc0b201b066dc`），推荐注入后重签。
-- `dist/Auto115.fat.dylib`：arm64 + arm64e（238,864 字节，SHA-256 `b04cb8e69ffce9280c90f5beac097de639dfc3b6391cf37b33dc2819b74763d8`）；arm64e 有认证重定位。最低 iOS 16.0，SDK 16.4。
+- `dist/Auto115.dylib`：thin arm64（107,824 字节，SHA-256 `70858718ae400c82cb9bddc9a56d6c5aac87b5367f2c609738f38cbe8fe7363f`），推荐注入后重签。
+- `dist/Auto115.fat.dylib`：arm64 + arm64e（238,896 字节，SHA-256 `db0630db9927945a1d1ade31ecc06a94eb220b06f90e61ed0f9a609eb4bd7070`）；arm64e 有认证重定位。最低 iOS 16.0，SDK 16.4。
 - 依赖仅 `libSystem`、`libobjc`、`Foundation`、`UIKit`、`CoreGraphics`、`WebKit`。不申请 entitlement，不写日志或文件，不需要额外注入框架或配置文件。`ldid -Icom.auto115.inject` 是结构签名；安装前须由签名工具重签整个 App。
 - 导入审计未发现系统剪贴板、网络或私有加载接口。核心改 `WKWebView -loadRequest:` 一次，并按需观察 `reload`/`reloadFromOrigin`；另一个副本按进程标记跳过。使用公开 Objective-C runtime 和 WKWebView 私有隔离世界的 `callAsyncJavaScript` 调用。
 

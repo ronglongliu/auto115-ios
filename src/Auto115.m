@@ -11,7 +11,7 @@ static __weak WKWebView *AView;
 static NSString *AID;
 static BOOL AReady, ARecovered, ASubmitted, AInOpen;
 static NSUInteger AResumes, ALastEntryHash;
-static NSTimeInterval AStartupUntil, AExternalUntil, ALastEntryAt;
+static NSTimeInterval AStartupUntil, AExternalUntil, ALastEntryAt, AActiveUntil;
 static NSMutableArray *AObservers;
 typedef WKNavigation *(*ALoadFn)(WKWebView *,SEL,NSURLRequest *);
 typedef WKNavigation *(*AReloadFn)(WKWebView *,SEL);
@@ -318,9 +318,10 @@ static void AProbeView(UIView *view,unsigned depth,unsigned *count,NSTimeInterva
         BOOL entry=AURL(u,YES);
         BOOL external=!entry && AExternalActive(now) && AURL(u,NO);
         if (!entry && !external) return;
-        // Without a freshly armed scene URL, only take a new entry URL or a
-        // navigation in flight; never re-trigger an idle page left from before.
-        if (entry && !AExternalActive(now) && !web.loading &&
+        // Without a freshly armed scene URL, only take a new entry URL, a
+        // navigation in flight, or the page seen right after app activation;
+        // never re-trigger an idle page left from an older session.
+        if (entry && !AExternalActive(now) && !web.loading && now>=AActiveUntil &&
             (NSUInteger)u.absoluteString.hash==ALastEntryHash) return;
         ANavigation(web,u);
         if (web==AView && !web.loading) AState.loaded=1;
@@ -441,9 +442,11 @@ static void AStart(void) {
     AInstallAppDelegateHook();
     LXWakeConfigure(&AState,1); AReady=YES;
     AStartupUntil=NSProcessInfo.processInfo.systemUptime+3.0;
-    AOn(UIApplicationDidBecomeActiveNotification,^(__unused NSNotification *n){AAwake();AScanSoon();});
+    AOn(UIApplicationDidBecomeActiveNotification,^(__unused NSNotification *n){
+        AActiveUntil=NSProcessInfo.processInfo.systemUptime+3.0;AAwake();AScanSoon();});
     AOn(UIWindowDidBecomeKeyNotification,^(__unused NSNotification *n){AAwake();});
-    AOn(UISceneDidActivateNotification,^(__unused NSNotification *n){AAwake();AScanSoon();});
+    AOn(UISceneDidActivateNotification,^(__unused NSNotification *n){
+        AActiveUntil=NSProcessInfo.processInfo.systemUptime+3.0;AAwake();AScanSoon();});
     AOn(UIApplicationWillResignActiveNotification,^(__unused NSNotification *n){
         WKWebView *view=AView;
         if (LXWakeResign(&AState)) ADetach(view,YES);
