@@ -1,24 +1,11 @@
-/* Auto115 1.0.0 — explicit /lx entry, one candidate, one submission attempt.
- * Private WKContentWorld, foreground main frame. No direct clipboard access,
- * input writes, network requests or persistent logs.
+/* Auto115 1.0.3 — /lx entry (taskdg+url, mag, or clean), one candidate, one attempt.
+ * Accepts one magnet:?… or ed2k://|file|… link from the page's own clipboard
+ * prompt. Private WKContentWorld, foreground main frame. No direct clipboard
+ * access, input writes, network requests or persistent logs.
  */
 async function Auto115Run(ticket) {
   'use strict';
   const reply = (code, paste = false, start = false, busy = false) => ({code, paste, start, busy});
-  function pageOK() {
-    if (window !== window.top) return false;
-    const u = new URL(document.location.href);
-    if (u.origin !== 'https://115.com' || u.username || u.password || u.hash ||
-        !['/lx', '/lx/'].includes(u.pathname) || u.search.length > 96) return false;
-    // Initial entry then history.pushState('/lx') and '/lx/?page=1'.
-    const q = u.searchParams;
-    for (const k of q.keys()) {
-      if (!['taskdg', 'url', 'page'].includes(k) || q.getAll(k).length !== 1) return false;
-    }
-    if (q.has('page') && !/^[1-9]\d{0,8}$/.test(q.get('page'))) return false;
-    return (!q.has('taskdg') && !q.has('url')) ||
-      (q.get('taskdg') === '1' && q.get('url') === '' && /[?&]url=(?:&|$)/.test(u.search));
-  }
   function validMagnet(s) {
     if (typeof s !== 'string' || s.length > 8192 || !/^magnet:\?/i.test(s) ||
         /[\s\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069#]/u.test(s) ||
@@ -28,6 +15,58 @@ async function Auto115Run(ticket) {
       if (k.toLowerCase() === 'xt') xt.push(v);
     }
     return xt.length === 1 && /^urn:btih:(?:[a-f0-9]{40}|[a-z2-7]{32})$/i.test(xt[0]);
+  }
+  function validEd2k(s) {
+    if (typeof s !== 'string' || s.length > 8192 || s !== s.trim()) return false;
+    if (/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/.test(s)) return false;
+    if (!/^ed2k:\/\/\|file\|/i.test(s)) return false;
+    const parts = s.slice(13).split('|');
+    if (parts.length < 4) return false;
+    const name = parts[0], size = parts[1], hash = parts[2];
+    if (!name || name.length > 600) return false;
+    if (!/^\d{1,16}$/.test(size) || !/^[0-9a-f]{32}$/i.test(hash)) return false;
+    const tail = parts.slice(3);
+    if (tail[tail.length - 1] !== '/') return false;
+    let aich = false, sources = false;
+    for (const raw of tail) {
+      const p = raw.trim();
+      if (!p || p === '/') continue;
+      if (/^h=[0-9a-f]{32}$/i.test(p) && !aich) { aich = true; continue; }
+      if (/^sources,/i.test(p) && !sources) {
+        const list = p.slice(8).split(',');
+        if (list.length < 1 || list.length > 64 ||
+            !list.every(x => /^[0-9a-fA-F.:]{3,64}$/.test(x))) return false;
+        sources = true; continue;
+      }
+      return false;
+    }
+    return true;
+  }
+  function validLink(s) {
+    if (typeof s !== 'string') return false;
+    if (/^magnet:/i.test(s)) return validMagnet(s);
+    if (/^ed2k:/i.test(s)) return validEd2k(s);
+    return false;
+  }
+  function pageOK() {
+    if (window !== window.top) return false;
+    const u = new URL(document.location.href);
+    if (u.origin !== 'https://115.com' || u.username || u.password || u.hash ||
+        !['/lx', '/lx/'].includes(u.pathname) || u.search.length > 8192) return false;
+    const q = u.searchParams;
+    for (const k of q.keys()) {
+      if (!['taskdg', 'url', 'mag', 'page'].includes(k) || q.getAll(k).length !== 1) return false;
+    }
+    if (q.has('page') && !/^[1-9]\d{0,8}$/.test(q.get('page'))) return false;
+    const task = q.get('taskdg'), direct = q.get('url'), mag = q.get('mag');
+    if (!q.has('taskdg') && !q.has('url') && !q.has('mag')) return true;
+    // 115 may rewrite the native empty entry into /lx?taskdg=1&url=<link>,
+    // Direct /lx/?mag=<link> share links are also user-initiated submissions.
+    if (q.has('taskdg') && task === '1' &&
+        ((q.has('url') && direct === '' && /[?&]url=(?:&|$)/.test(u.search)) ||
+         validLink(direct) || validLink(mag))) return true;
+    if (!q.has('taskdg') && validLink(mag)) return true;
+    return false;
   }
   if (!ticket || ticket.autoStart !== true || ticket.host !== 'PersonalCloud' ||
       typeof ticket.id !== 'string' || !/^[a-zA-Z0-9_-]{16,80}$/.test(ticket.id) ||
@@ -85,11 +124,11 @@ async function Auto115Run(ticket) {
   }
   return new Promise(resolve => {
     let done=false, pasted=false, started=false, busy=false, bound=null, own=null;
-    let timer=0, hardStop=0, observer=null, pasteEnd=0, resultEnd=0, stableSince=null;
+    let timer=0, hardStop=0, pasteEnd=0, resultEnd=0, stableSince=null;
     const events=['pointerdown','touchstart','keydown','beforeinput','input','paste','click'];
     function finish(code) {
       if (done) return;
-      done=true; clearTimeout(timer); clearTimeout(hardStop); observer?.disconnect();
+      done=true; clearTimeout(timer); clearTimeout(hardStop);
       for(const type of events) document.removeEventListener(type,takeover,true);
       for(const type of ['pagehide','popstate','hashchange']) window.removeEventListener(type,leave,true);
       document.removeEventListener('visibilitychange',visibility,true);
@@ -142,8 +181,8 @@ async function Auto115Run(ticket) {
         if (field.value!=='') return finish('input_not_empty');
         if (!shown(dlg) || !shown(candidate)) return;
         if (!candidate.textContent) return;
-        if (candidate.childNodes.length!==1 || candidate.firstChild.nodeType!==3 || !validMagnet(candidate.textContent)) {
-          return finish('invalid_magnet');
+        if (candidate.childNodes.length!==1 || candidate.firstChild.nodeType!==3 || !validLink(candidate.textContent)) {
+          return finish('invalid_link');
         }
         expected=candidate.textContent;
         if (!shown(add) || !shown(field) || !clickable(paste) || !go.isConnected || go.matches(':disabled')) return;
@@ -187,12 +226,6 @@ async function Auto115Run(ticket) {
       for(const type of ['pagehide','popstate','hashchange']) window.addEventListener(type,leave,true);
       document.addEventListener('visibilitychange',visibility,true);
       hardStop=setTimeout(()=>finish(started?'start_unconfirmed':pasted?'paste_timeout':'prompt_timeout'), remaining);
-      observer=new MutationObserver(()=>{
-        if (done || timer && !started) return;
-        clearTimeout(timer); timer=0; schedule(0);
-      });
-      observer.observe(document,{childList:true,subtree:true,characterData:true,attributes:true,
-        attributeFilter:['class','hidden','style','disabled','readonly','aria-disabled']});
       schedule(0);
     } catch (_) { finish('script_error'); }
   });

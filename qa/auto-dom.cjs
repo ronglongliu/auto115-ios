@@ -46,7 +46,7 @@ async function test(name,expect,opt={}) {
  const expected=opt.clicks||[0,0];
  const ok=result.code===expect&&clicks.join()==expected.join()&&!unsafe&&
   (!opt.duplicate||(dup==='duplicate'&&concurrent==='in_progress'&&second==='duplicate'))&&
-  !JSON.stringify(result).includes('magnet:')&&Object.keys(result).sort().join()==='busy,code,paste,start'&&
+  !JSON.stringify(result).match(/magnet:|ed2k:/i)&&Object.keys(result).sort().join()==='busy,code,paste,start'&&
   (opt.initial===undefined||field.value===opt.initial);
  rows.push({name,ok,code:result.code,clicks,unsafe,...(ok?{}:{expect,dup,concurrent,second})});
  w.close();
@@ -64,9 +64,18 @@ async function test(name,expect,opt={}) {
  await test('无反馈到期不重试','start_unconfirmed',{...yes,noFeedback:true,ttl:800});
  for(const args of [{autoStart:false},{host:'com.115.app'},{id:'bad'},{expiresAtMs:'4'}])await test('配置或参数拒绝 '+JSON.stringify(args),'not_armed',{args});
  for(const n of [-1,12500])await test('过期或过长窗口 '+n,'expired',{ttl:n});
+ const ed2k='ed2k://|file|Ramayana (2026) 1080P.mkv|1234567890|'+'A'.repeat(32)+'|/';
+ await test('ed2k 文件链接正常粘贴并开始','page_ok',{...yes,magnet:ed2k});
+ await test('ed2k 带 sources 字段','page_ok',{...yes,magnet:ed2k+'|sources,1.2.3.4:4662,5.6.7.8:4662|/'});
+ await test('ed2k 带 AICH 字段','page_ok',{...yes,magnet:ed2k.replace('|/','|h='+'B'.repeat(32)+'|/')});
+ await test('ed2k 入口 URL 页面','page_ok',{...yes,magnet:ed2k,url:'https://115.com/lx/?taskdg=1&url='+encodeURIComponent(ed2k)});
+ await test('ed2k mag 入口 URL 页面','page_ok',{...yes,magnet:ed2k,url:'https://115.com/lx/?mag='+encodeURIComponent(ed2k)});
+ for(const [i,s] of ['ed2k://|file|name|123|'+'A'.repeat(32),'ed2k://|file|name|123|'+'A'.repeat(31)+'|/','ed2k://|file|name|abc|'+'A'.repeat(32)+'|/','ed2k://|file||123|'+'A'.repeat(32)+'|/',ed2k+'\n'+ed2k,ed2k+'|extra|/','ed2k://server|1.2.3.4|4661'].entries()){
+  await test('非单条有效 ed2k 链接 '+i,'invalid_link',{magnet:s,ttl:250});
+ }
  for(const [i,s] of ['',null,'https://example.invalid/','magnet:?dn=demo','magnet:?xt=urn:btih:abc',base+'\n'+base,base+'#tag',base+'%0d',base+'%00',base+'%zz',' '+base,base+'&xt=urn:btih:'+'B'.repeat(32),base+'x'.repeat(8192)].entries()){
   const txt=s===null?'':s;
-  await test('非单条有效磁链 '+i,txt?'invalid_magnet':'prompt_timeout',{magnet:txt,ttl:250});
+  await test('非单条有效磁链 '+i,txt?'invalid_link':'prompt_timeout',{magnet:txt,ttl:250});
  }
  for(const url of ['http://115.com/lx/','https://www.115.com/lx/','https://115.com.other/lx/','https://115.com:444/lx/','https://115.com/other','https://115.com/lx/?url=','https://115.com/lx/?taskdg=2&url=','https://115.com/lx/?taskdg=1&url=x','https://115.com/lx/?taskdg=1&url=&url='])await test('JS限域 '+url,'wrong_page',{url});
  await test('隐藏页面','not_visible',{hidden:true});

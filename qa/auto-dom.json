@@ -1,7 +1,7 @@
 {
   "platform": "Node/jsdom; synthetic URL, layout, hit test and server hints; no external resources",
-  "total": 59,
-  "passed": 59,
+  "total": 71,
+  "passed": 71,
   "failures": [],
   "rows": [
     {
@@ -155,6 +155,126 @@
       "unsafe": 0
     },
     {
+      "name": "ed2k 文件链接正常粘贴并开始",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "ed2k 带 sources 字段",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "ed2k 带 AICH 字段",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "ed2k 入口 URL 页面",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "ed2k mag 入口 URL 页面",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效 ed2k 链接 0",
+      "ok": true,
+      "code": "invalid_link",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效 ed2k 链接 1",
+      "ok": true,
+      "code": "invalid_link",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效 ed2k 链接 2",
+      "ok": true,
+      "code": "invalid_link",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效 ed2k 链接 3",
+      "ok": true,
+      "code": "invalid_link",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效 ed2k 链接 4",
+      "ok": true,
+      "code": "invalid_link",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效 ed2k 链接 5",
+      "ok": true,
+      "code": "invalid_link",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效 ed2k 链接 6",
+      "ok": true,
+      "code": "invalid_link",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
       "name": "非单条有效磁链 0",
       "ok": true,
       "code": "prompt_timeout",
@@ -177,7 +297,7 @@
     {
       "name": "非单条有效磁链 2",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -187,7 +307,7 @@
     {
       "name": "非单条有效磁链 3",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -197,7 +317,7 @@
     {
       "name": "非单条有效磁链 4",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -207,7 +327,7 @@
     {
       "name": "非单条有效磁链 5",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -217,7 +337,7 @@
     {
       "name": "非单条有效磁链 6",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -227,7 +347,7 @@
     {
       "name": "非单条有效磁链 7",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -237,7 +357,7 @@
     {
       "name": "非单条有效磁链 8",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -247,7 +367,7 @@
     {
       "name": "非单条有效磁链 9",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -257,7 +377,7 @@
     {
       "name": "非单条有效磁链 10",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -267,7 +387,7 @@
     {
       "name": "非单条有效磁链 11",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0
@@ -277,7 +397,7 @@
     {
       "name": "非单条有效磁链 12",
       "ok": true,
-      "code": "invalid_magnet",
+      "code": "invalid_link",
       "clicks": [
         0,
         0

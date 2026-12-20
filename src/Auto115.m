@@ -5,25 +5,36 @@
 #import "Payload.h"
 #include "WakeState.h"
 
-// Auto115 1.0.1. Deliberately no filesystem, clipboard, network or logging API.
+// Auto115 1.0.3. Deliberately no filesystem, clipboard, network or logging API.
 static LXWakeState AState;
 static __weak WKWebView *AView;
 static NSString *AID;
-static BOOL AReady, ARecovered;
-static NSUInteger AResumes;
-static NSTimeInterval AStartupUntil, AExternalUntil;
+static BOOL AReady, ARecovered, ASubmitted, AInOpen;
+static NSUInteger AResumes, ALastEntryHash;
+static NSTimeInterval AStartupUntil, AExternalUntil, ALastEntryAt;
 static NSMutableArray *AObservers;
 typedef WKNavigation *(*ALoadFn)(WKWebView *,SEL,NSURLRequest *);
+typedef WKNavigation *(*AReloadFn)(WKWebView *,SEL);
 typedef void (*ASceneOpenFn)(id,SEL,UIScene *,NSSet<UIOpenURLContext *> *);
 typedef void (*ASceneConnectFn)(id,SEL,UIScene *,UISceneSession *,UISceneConnectionOptions *);
 typedef BOOL (*AAppOpenFn)(id,SEL,UIApplication *,NSURL *,NSDictionary *);
 static ALoadFn AOriginal;
+static AReloadFn AReloadOriginal, AReloadOriginOriginal;
 static ASceneOpenFn ASceneOpenOriginal;
 static ASceneConnectFn ASceneConnectOriginal;
 static AAppOpenFn AAppOpenOriginal;
 static void AAwake(void);
+static void AStop(void);
+static void AProbe(void);
+static void AScanSoon(void);
 static WKContentWorld *AWorld(void) {
     return [WKContentWorld worldWithName:@"local.auto115.task.100"];
+}
+static BOOL ALinkValue(NSString *v) {
+    if (![v isKindOfClass:NSString.class] || v.length==0 || v.length>8000) return NO;
+    NSString *lower=v.lowercaseString;
+    return [lower hasPrefix:@"magnet:"] || [lower hasPrefix:@"magnet%3a"] ||
+           [lower hasPrefix:@"ed2k:"] || [lower hasPrefix:@"ed2k%3a"];
 }
 static BOOL AURL(NSURL *url,BOOL entry) {
     if (!url) return NO;
@@ -31,13 +42,18 @@ static BOOL AURL(NSURL *url,BOOL entry) {
     BOOL tls=[u.scheme.lowercaseString isEqual:@"https"];
     if ((!tls && !(entry && [u.scheme.lowercaseString isEqual:@"http"])) ||
         ![u.host.lowercaseString isEqual:@"115.com"] || u.user || u.password || u.fragment.length ||
-        (u.port && u.port.integerValue!=(tls?443:80)) || u.percentEncodedQuery.length>96) return NO;
+        (u.port && u.port.integerValue!=(tls?443:80)) || u.percentEncodedQuery.length>8192) return NO;
     if (![u.percentEncodedPath isEqual:@"/lx"] && ![u.percentEncodedPath isEqual:@"/lx/"]) return NO;
-    if (entry && u.queryItems.count!=2) return NO;
-    unsigned task=0,empty=0,page=0;
+    unsigned task=0,empty=0,magnet=0,mag=0,page=0,total=0;
     for (NSURLQueryItem *item in u.queryItems) {
+        total++;
         if ([item.name isEqual:@"taskdg"] && [item.value isEqual:@"1"] && !task) task++;
-        else if ([item.name isEqual:@"url"] && item.value && !item.value.length && !empty) empty++;
+        else if ([item.name isEqual:@"url"] && !empty && !magnet) {
+            NSString *v=item.value ?: @"";
+            if (!v.length) empty++;
+            else if (ALinkValue(v)) magnet++;
+            else return NO;
+        } else if ([item.name isEqual:@"mag"] && item.value && !mag && ALinkValue(item.value)) mag++;
         else if (!entry && [item.name isEqual:@"page"] && !page) {
             NSString *v=item.value;
             if (!v.length || v.length>9 || [v characterAtIndex:0]<'1' || [v characterAtIndex:0]>'9') return NO;
@@ -46,7 +62,14 @@ static BOOL AURL(NSURL *url,BOOL entry) {
             page++;
         } else return NO;
     }
-    return entry ? task==1 && empty==1 : task==empty;
+    if (entry && !total) return NO;
+    // 115 rewrites the native empty entry into /lx?taskdg=1&url=<magnet> (or mag=)
+    // before the first WKWebView load. Both are the same user-initiated submission.
+    BOOL submission=task==1 && (empty==1 || magnet==1 || mag==1);
+    if (task==0 && mag==1) submission=YES; // direct /lx?mag= from 115's own handler
+    if (entry) return submission && page==0;
+    // A landing may be clean, page-paged, or the same submission URL after a reload.
+    return submission || (task==0 && empty==0 && magnet==0 && mag==0 && (page==0 || page==1));
 }
 static BOOL AExternalActive(NSTimeInterval now) {
     return AExternalUntil>0 && now<AExternalUntil;
@@ -59,7 +82,7 @@ static void AArmExternal(NSURL *incoming) {
         NSURL *inner=nil;
         NSString *s=incoming.absoluteString;
         NSString *prefix=@"oof.disk://openurl/";
-        if (s.length>0 && s.length<=768 && [incoming.scheme.lowercaseString isEqual:@"oof.disk"] &&
+        if (s.length>0 && s.length<=8192 && [incoming.scheme.lowercaseString isEqual:@"oof.disk"] &&
             [s.lowercaseString hasPrefix:prefix]) {
             NSString *rest=[s substringFromIndex:prefix.length];
             inner=[NSURL URLWithString:rest];
@@ -69,9 +92,16 @@ static void AArmExternal(NSURL *incoming) {
             }
         } else if (AURL(incoming,YES)) inner=incoming;
         if (inner && AURL(inner,YES)) {
+            // A new user tap supersedes any old capture. Do not touch WebKit here:
+            // this callback may run while the scene is still transitioning.
+            AStop();
+            ASubmitted=NO; ALastEntryHash=0; ALastEntryAt=0;
             AExternalUntil=NSProcessInfo.processInfo.systemUptime+12.0;
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(0.25*NSEC_PER_SEC)),dispatch_get_main_queue(),^{AAwake();});
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(1.0*NSEC_PER_SEC)),dispatch_get_main_queue(),^{AAwake();});
+            // A warm URL open may re-show or route an already-existing web page
+            // without reaching -loadRequest:. Probe the visible web view during
+            // the whole armed window, not only on the first transition.
+            AScanSoon();
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(4.5*NSEC_PER_SEC)),dispatch_get_main_queue(),^{AAwake();});
         }
     } @catch (__unused NSException *e) {}
 }
@@ -168,14 +198,12 @@ static void AInstallAppDelegateHook(void) {
         AAppOpenOriginal=(AAppOpenFn)method_setImplementation(m,(IMP)AAppOpen);
     } @catch (__unused NSException *e) {}
 }
-static void ADetach(WKWebView *view,BOOL cancel) {
+static void ADetach(__unused WKWebView *view,__unused BOOL cancel) {
+    // Never evaluate JavaScript while WebKit is tearing down or replacing a page:
+    // a synchronous call from inside -loadRequest: can re-enter WebKit and freeze
+    // the native cloud-download page. The JS hard deadline (<=12 s) and the
+    // document teardown are sufficient; dropping the references is enough here.
     AView=nil; AID=nil; AResumes=0;
-    if (cancel && view) {
-        @try {
-            [view callAsyncJavaScript:@"window[Symbol.for('local.auto115.task.100')]?.cancel?.(); return true;"
-                arguments:@{} inFrame:nil inContentWorld:AWorld() completionHandler:nil];
-        } @catch (__unused NSException *e) {}
-    }
 }
 static void AStop(void) {
     WKWebView *view=AView; BOOL cancel=AState.claimed;
@@ -202,6 +230,7 @@ static void ATry(WKWebView *view) {
     if (!active || !LXWakeCanClaim(&AState,now,active,AVisible(view),AURL(view.URL,NO),view.loading)) return;
     // Irrevocable consumption precedes dispatch: no retry on errors or lost replies.
     AState.claimed=1;
+    ASubmitted=YES; ALastEntryAt=now;
     long long remain=(long long)((AState.until-now)*1000);
     NSDictionary *ticket=@{@"autoStart":@YES,@"host":@"PersonalCloud",@"id":AID,
         @"expiresAtMs":@((long long)(NSDate.date.timeIntervalSince1970*1000)+remain)};
@@ -231,11 +260,16 @@ static void ANavigation(WKWebView *view,NSURL *url) {
         if (view==AView && !AURL(url,NO)) AStop();
         return;
     }
+    NSUInteger hash=entry ? (NSUInteger)url.absoluteString.hash : 0;
+    // A single accepted entry can be reloaded by 115 (history.pushState/replace or
+    // a form retry). Never treat that internal reload as a new user submission.
+    if (entry && ASubmitted && hash==ALastEntryHash && now-ALastEntryAt<12.0) return;
     if (AExternalActive(now)) AExternalUntil=0; // consume the scene-armed jump before capture.
     if (view==AView && AID && now-AState.began<1.5) return;
     BOOL active=AReady && UIApplication.sharedApplication.applicationState==UIApplicationStateActive;
     AStop();
     if (!LXWakeCapture(&AState,now,active)) return;
+    if (entry) { ALastEntryHash=hash; ALastEntryAt=now; ASubmitted=NO; }
     AView=view; AID=NSUUID.UUID.UUIDString;
     ASchedule(); // Waiting in background does not click or extend the deadline.
 }
@@ -268,19 +302,91 @@ static void ARecover(void) {
             if (w.isKeyWindow && w.windowLevel==UIWindowLevelNormal) ARecoverView(w,0,&count);
     }
 }
+static void AScanSoon(void) {
+    static const double t[]={0.15,0.40,0.80,1.30,2.00,3.00};
+    for (unsigned i=0;i<sizeof(t)/sizeof(*t);i++)
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(t[i]*NSEC_PER_SEC)),dispatch_get_main_queue(),^{AAwake();});
+}
+static void AProbeView(UIView *view,unsigned depth,unsigned *count,NSTimeInterval now,unsigned baseEpoch) {
+    if (!view || depth>24 || *count>=1000 || AState.claimed || AState.epoch!=baseEpoch) return;
+    ++*count;
+    if ([view isKindOfClass:WKWebView.class]) {
+        WKWebView *web=(WKWebView *)view;
+        if (web.hidden || web.alpha<0.9 || !AVisible(web)) return;
+        if (AState.present && web==AView) return;
+        NSURL *u=web.URL;
+        BOOL entry=AURL(u,YES);
+        BOOL external=!entry && AExternalActive(now) && AURL(u,NO);
+        if (!entry && !external) return;
+        // Without a freshly armed scene URL, only take a new entry URL or a
+        // navigation in flight; never re-trigger an idle page left from before.
+        if (entry && !AExternalActive(now) && !web.loading &&
+            (NSUInteger)u.absoluteString.hash==ALastEntryHash) return;
+        ANavigation(web,u);
+        if (web==AView && !web.loading) AState.loaded=1;
+        return;
+    }
+    for (UIView *child in view.subviews) {
+        if (*count>=1000 || AState.claimed || AState.epoch!=baseEpoch) break;
+        AProbeView(child,depth+1,count,now,baseEpoch);
+    }
+}
+// A warm URL open can re-show an existing /lx page or route it inside the web
+// process; neither calls -loadRequest: or -reload. Look for the visible web view
+// during the armed scene window and shortly after ordinary app activation.
+static void AProbe(void) {
+    if (!AReady || AState.claimed) return;
+    NSTimeInterval now=NSProcessInfo.processInfo.systemUptime;
+    UIApplication *app=UIApplication.sharedApplication;
+    if (app.applicationState!=UIApplicationStateActive) return;
+    unsigned count=0, baseEpoch=AState.epoch;
+    for (UIScene *scene in app.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class] || scene.activationState!=UISceneActivationStateForegroundActive) continue;
+        for (UIWindow *w in ((UIWindowScene *)scene).windows)
+            if (w.isKeyWindow && w.windowLevel==UIWindowLevelNormal) AProbeView(w,0,&count,now,baseEpoch);
+    }
+}
 static void AAwake(void) {
     @try {
         ARecover();
+        AProbe();
         if (!AState.present || !AState.configured) return;
         ATry(AView);
         if (!AState.claimed && AResumes++<4) ASchedule();
     } @catch (__unused NSException *e) {AStop();}
 }
 static WKNavigation *AOpen(WKWebView *view,SEL cmd,NSURLRequest *request) {
-    if (NSThread.isMainThread) {
-        @try {ANavigation(view,request.URL);} @catch (__unused NSException *e) {AStop();}
-    }
+    // Re-entrancy guard: never let our own state work recursively reach WebKit.
+    if (AInOpen) return AOriginal(view,cmd,request);
+    AInOpen=YES;
+    @try {
+        if (NSThread.isMainThread) {
+            @try {ANavigation(view,request.URL);} @catch (__unused NSException *e) {AStop();}
+        }
+    } @finally {AInOpen=NO;}
     WKNavigation *result=AOriginal(view,cmd,request); // Preserve original exactly once.
+    if (NSThread.isMainThread && view==AView && view.loading) AState.loaded=1;
+    return result;
+}
+static WKNavigation *AReload(WKWebView *view,SEL cmd) {
+    // A warm URL open on the same fixed /lx URL can reach WebKit as reload
+    // instead of a new -loadRequest:. Capture the reloaded current URL once.
+    if (!AInOpen && NSThread.isMainThread) {
+        AInOpen=YES;
+        @try {ANavigation(view,view.URL);} @catch (__unused NSException *e) {AStop();}
+        @finally {AInOpen=NO;}
+    }
+    WKNavigation *result=AReloadOriginal(view,cmd);
+    if (NSThread.isMainThread && view==AView && view.loading) AState.loaded=1;
+    return result;
+}
+static WKNavigation *AReloadOrigin(WKWebView *view,SEL cmd) {
+    if (!AInOpen && NSThread.isMainThread) {
+        AInOpen=YES;
+        @try {ANavigation(view,view.URL);} @catch (__unused NSException *e) {AStop();}
+        @finally {AInOpen=NO;}
+    }
+    WKNavigation *result=AReloadOriginOriginal(view,cmd);
     if (NSThread.isMainThread && view==AView && view.loading) AState.loaded=1;
     return result;
 }
@@ -301,7 +407,26 @@ static BOOL AInstallHook(void) {
         objc_setAssociatedObject(WKWebView.class,key,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         AOriginal=(ALoadFn)current;
         AOriginal=(ALoadFn)method_setImplementation(m,(IMP)AOpen);
-        return AOriginal!=NULL;
+        if (!AOriginal) return NO;
+        Method rm=class_getInstanceMethod(WKWebView.class,NSSelectorFromString(@"reload"));
+        if (rm && method_getNumberOfArguments(rm)==2) {
+            char rr[24]={0}; method_getReturnType(rm,rr,sizeof(rr));
+            IMP rc=method_getImplementation(rm);
+            if (rr[0]=='@' && rc && rc!=(IMP)AReload) {
+                AReloadOriginal=(AReloadFn)rc;
+                AReloadOriginal=(AReloadFn)method_setImplementation(rm,(IMP)AReload);
+            }
+        }
+        Method rom=class_getInstanceMethod(WKWebView.class,NSSelectorFromString(@"reloadFromOrigin"));
+        if (rom && method_getNumberOfArguments(rom)==2) {
+            char rr[24]={0}; method_getReturnType(rom,rr,sizeof(rr));
+            IMP rc=method_getImplementation(rom);
+            if (rr[0]=='@' && rc && rc!=(IMP)AReloadOrigin) {
+                AReloadOriginOriginal=(AReloadFn)rc;
+                AReloadOriginOriginal=(AReloadFn)method_setImplementation(rom,(IMP)AReloadOrigin);
+            }
+        }
+        return YES;
     }
 }
 static void AOn(NSNotificationName name,void (^fn)(NSNotification *)) {
@@ -316,9 +441,9 @@ static void AStart(void) {
     AInstallAppDelegateHook();
     LXWakeConfigure(&AState,1); AReady=YES;
     AStartupUntil=NSProcessInfo.processInfo.systemUptime+3.0;
-    AOn(UIApplicationDidBecomeActiveNotification,^(__unused NSNotification *n){AAwake();});
+    AOn(UIApplicationDidBecomeActiveNotification,^(__unused NSNotification *n){AAwake();AScanSoon();});
     AOn(UIWindowDidBecomeKeyNotification,^(__unused NSNotification *n){AAwake();});
-    AOn(UISceneDidActivateNotification,^(__unused NSNotification *n){AAwake();});
+    AOn(UISceneDidActivateNotification,^(__unused NSNotification *n){AAwake();AScanSoon();});
     AOn(UIApplicationWillResignActiveNotification,^(__unused NSNotification *n){
         WKWebView *view=AView;
         if (LXWakeResign(&AState)) ADetach(view,YES);
