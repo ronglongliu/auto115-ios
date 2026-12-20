@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "SDK": "16.4",
   "toolsha": {
     "clang-21": "e206e6bd81f957664678af7723aac27bac595507dda5f90d369188d56b2bf70d",
@@ -7,17 +7,17 @@
     "ldid": "7aff51035fba2359effa723ea67f3f970513ec85c7c0a3590e9841a07bf0ce51"
   },
   "inputs": {
-    "src/Auto115.m": "5ce30e04f4e00c7542f72ccfbbc2b6041d8495a0469e98531a44ef999eee2895",
+    "src/Auto115.m": "c76e8638c9bb660cba81fef97b748c8058a394854cb787588b20a0d5c90a2d08",
     "src/WakeState.h": "4875d51b35d26b2473473e15955357b62c01e24ebf939368dc75b78305218438",
     "src/auto.js": "7204c420048e24682fc924d9eb9f10c8c886da4c1ade21e3b650fdf807fbba21",
-    "tools/build.py": "63a0a4d14c9b36b0b529056f168cf6adb12a039bdc716725159ff6fa84ed69af",
+    "tools/build.py": "5b1627eba522e1d77375b7de4f5e4c06c3d89310c0c2b2e473ded647ddb5039d",
     "tools/macho.py": "f911be159794845d78e504e7017752dd125f31f62b97a2bfddabf3f623aac0f2",
     "tools/sdk_stubs_arch.py": "fae7c10a1c5667a66445937f6b403e4d4dd21681cbda91f1f6e9af13e8ee1552"
   },
   "slices": [
     {
       "arch": "arm64",
-      "sha256": "f748ec0e2b4f66b20e096ebde319683b84b0f49e629edfaec07b7af53cbeece7",
+      "sha256": "eb6e16fe80243c8435fe19bbae0318092bcb5c0ce766bb55b7d4484c8e6b9419",
       "auth_relocs": 0,
       "loads": [
         {
@@ -48,8 +48,8 @@
     },
     {
       "arch": "arm64e",
-      "sha256": "a2378dc5cc05cda994fcc3932856f2dff6343bfbfe70d1539142048e54eb4670",
-      "auth_relocs": 38,
+      "sha256": "99a2398bcf687fb8e58fa613c88c24807f7edc8de2c8704eb9a89c9b6f8c3198",
+      "auth_relocs": 47,
       "loads": [
         {
           "name": "/usr/lib/libSystem.B.dylib",
@@ -89,16 +89,11 @@
     [
       "arm64e",
       1,
-      -5
-    ],
-    [
-      "arm64e",
-      2,
       0
     ]
   ],
-  "dylib_sha256": "f748ec0e2b4f66b20e096ebde319683b84b0f49e629edfaec07b7af53cbeece7",
-  "fat_sha256": "4fb700fbd59e30cc5d00d35091b38ac416e718791570602d28e75517803ffa2b",
-  "thin_size": 89600,
-  "size": 204288
+  "dylib_sha256": "eb6e16fe80243c8435fe19bbae0318092bcb5c0ce766bb55b7d4484c8e6b9419",
+  "fat_sha256": "ae471421077183e9aa89f9135e2973152b009d14d5ffc6b4c463c51841c2e933",
+  "thin_size": 90896,
+  "size": 205584
 }

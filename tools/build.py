@@ -3,7 +3,7 @@ import json,os,subprocess,tempfile,hashlib,struct,plistlib,shutil
 from pathlib import Path
 from macho import Mach
 ROOT=Path(__file__).resolve().parents[1];TC=Path(os.environ.get('AUTO_TC','tools/toolchain')).resolve();SDK=Path(os.environ.get('AUTO_SDK',TC/'SDK'));OUT=ROOT/'dist';OUT.mkdir(exist_ok=True)
-ARCH=[('arm64',0),('arm64e',0x80000002)];VERSION='1.0.0';sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+ARCH=[('arm64',0),('arm64e',0x80000002)];VERSION='1.0.1';sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 log={'version':VERSION,'SDK':plistlib.loads((SDK/'SDKSettings.plist').read_bytes())['Version'],'toolsha':{t:sha(TC/t) for t in ('clang-21','ld64','ldid')},'inputs':{},'slices':[],'build':'Minis / Alpine aarch64 local','deployed':False}
 for f in ('src/Auto115.m','src/WakeState.h','src/auto.js','tools/build.py','tools/macho.py','tools/sdk_stubs_arch.py'):
  log['inputs'][f]=sha(ROOT/f)

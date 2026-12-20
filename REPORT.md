@@ -1,11 +1,20 @@
-# Auto115 1.0.0 · 离线验收记录
+# Auto115 1.0.1 · 离线验收记录
 
 2026-12-20。本产物是**未安装到手机**的独立自动下载 dylib。未生成、修改或签名 IPA，也未改动现有插件安装。
 
+## 1.0.1 增量（2026-12-20，待 iOS 26 真机复测）
+
+- iOS 26 诊断反馈：从悬浮入口（App 已运行）打开可自动下载；从磁链中转跳转进入时诊断显示 `hook=OK, nav=1, entry=0, present=0`。说明加载到的云下载页 URL 已不是原始带参入口，或首个导航发生在钩子安装前。
+- 1.0.1 在构造器内同步安装 `WKWebView -loadRequest:` 钩子（不再要求主线程再安装），并接受入口路径 `/lx` 与 `/lx/` 两种尾部形式。
+- 增加 `PersonalCloud.SceneDelegate` 的 `scene:openURLContexts:` / `scene:willConnectToSession:options:` 及 AppDelegate `application:openURL:options:` 观察：仅当收到 `oof.disk://openurl/<合法空入口>` 时记录 12 秒一次性待命；115 随后无论把落地页改写成 `/lx/`（含丢 query）还是保留完整入口，都能在该 WebView 上建窗。普通打开 `/lx/`、无前置显式入口时仍不触发。
+- 修复后复跑：双架构编译 + `qa/audit.py` 通过；Node/jsdom 自动逻辑 **59/59**；C 生命周期 **117,779 项**通过。新的跳转路径尚无 iOS 26 真机结果。
+- 更新后的诊断版在 `shared/auto115/Auto115-diag-1.0.1/`，状态条新增 `ext`（armed / used-direct / used-landing）和 `open`（scheme://host/path + query 长度 + entry/landing 标志，不含 query 值）。
+
+
 ## 产物
 
-- `dist/Auto115.dylib`：thin arm64（约 87.5 KiB），推荐注入后重签。
-- `dist/Auto115.fat.dylib`：arm64 + arm64e；arm64e 有 38 条认证重定位。最低 iOS 16.0，SDK 16.4。
+- `dist/Auto115.dylib`：thin arm64（90,896 字节，SHA-256 `eb6e16fe80243c8435fe19bbae0318092bcb5c0ce766bb55b7d4484c8e6b9419`），推荐注入后重签。
+- `dist/Auto115.fat.dylib`：arm64 + arm64e（205,584 字节，SHA-256 `ae471421077183e9aa89f9135e2973152b009d14d5ffc6b4c463c51841c2e933`）；arm64e 有 38 条认证重定位。最低 iOS 16.0，SDK 16.4。
 - 依赖仅 `libSystem`、`libobjc`、`Foundation`、`UIKit`、`CoreGraphics`、`WebKit`。不申请 entitlement，不写日志或文件，不需要额外注入框架或配置文件。`ldid -Icom.auto115.inject` 是结构签名；安装前须由签名工具重签整个 App。
 - 导入审计未发现系统剪贴板、网络或私有加载接口。核心只改 `WKWebView -loadRequest:` 一次，另一个副本按进程标记跳过。使用公开 Objective-C runtime 和 WKWebView 私有隔离世界的 `callAsyncJavaScript` 调用。
 
