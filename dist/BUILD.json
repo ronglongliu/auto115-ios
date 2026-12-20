@@ -1,0 +1,104 @@
+{
+  "version": "1.0.0",
+  "SDK": "16.4",
+  "toolsha": {
+    "clang-21": "e206e6bd81f957664678af7723aac27bac595507dda5f90d369188d56b2bf70d",
+    "ld64": "203bec7480c9f5bd0409acbfe18828d4e45a5f9fd702d1efeb4ac027dd7d85cf",
+    "ldid": "7aff51035fba2359effa723ea67f3f970513ec85c7c0a3590e9841a07bf0ce51"
+  },
+  "inputs": {
+    "src/Auto115.m": "5ce30e04f4e00c7542f72ccfbbc2b6041d8495a0469e98531a44ef999eee2895",
+    "src/WakeState.h": "4875d51b35d26b2473473e15955357b62c01e24ebf939368dc75b78305218438",
+    "src/auto.js": "7204c420048e24682fc924d9eb9f10c8c886da4c1ade21e3b650fdf807fbba21",
+    "tools/build.py": "63a0a4d14c9b36b0b529056f168cf6adb12a039bdc716725159ff6fa84ed69af",
+    "tools/macho.py": "f911be159794845d78e504e7017752dd125f31f62b97a2bfddabf3f623aac0f2",
+    "tools/sdk_stubs_arch.py": "fae7c10a1c5667a66445937f6b403e4d4dd21681cbda91f1f6e9af13e8ee1552"
+  },
+  "slices": [
+    {
+      "arch": "arm64",
+      "sha256": "f748ec0e2b4f66b20e096ebde319683b84b0f49e629edfaec07b7af53cbeece7",
+      "auth_relocs": 0,
+      "loads": [
+        {
+          "name": "/usr/lib/libSystem.B.dylib",
+          "command": "0xc"
+        },
+        {
+          "name": "/usr/lib/libobjc.A.dylib",
+          "command": "0xc"
+        },
+        {
+          "name": "/System/Library/Frameworks/Foundation.framework/Foundation",
+          "command": "0xc"
+        },
+        {
+          "name": "/System/Library/Frameworks/UIKit.framework/UIKit",
+          "command": "0xc"
+        },
+        {
+          "name": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+          "command": "0xc"
+        },
+        {
+          "name": "/System/Library/Frameworks/WebKit.framework/WebKit",
+          "command": "0xc"
+        }
+      ]
+    },
+    {
+      "arch": "arm64e",
+      "sha256": "a2378dc5cc05cda994fcc3932856f2dff6343bfbfe70d1539142048e54eb4670",
+      "auth_relocs": 38,
+      "loads": [
+        {
+          "name": "/usr/lib/libSystem.B.dylib",
+          "command": "0xc"
+        },
+        {
+          "name": "/usr/lib/libobjc.A.dylib",
+          "command": "0xc"
+        },
+        {
+          "name": "/System/Library/Frameworks/Foundation.framework/Foundation",
+          "command": "0xc"
+        },
+        {
+          "name": "/System/Library/Frameworks/UIKit.framework/UIKit",
+          "command": "0xc"
+        },
+        {
+          "name": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+          "command": "0xc"
+        },
+        {
+          "name": "/System/Library/Frameworks/WebKit.framework/WebKit",
+          "command": "0xc"
+        }
+      ]
+    }
+  ],
+  "build": "Minis / Alpine aarch64 local",
+  "deployed": false,
+  "link_attempts": [
+    [
+      "arm64",
+      1,
+      0
+    ],
+    [
+      "arm64e",
+      1,
+      -5
+    ],
+    [
+      "arm64e",
+      2,
+      0
+    ]
+  ],
+  "dylib_sha256": "f748ec0e2b4f66b20e096ebde319683b84b0f49e629edfaec07b7af53cbeece7",
+  "fat_sha256": "4fb700fbd59e30cc5d00d35091b38ac416e718791570602d28e75517803ffa2b",
+  "thin_size": 89600,
+  "size": 204288
+}

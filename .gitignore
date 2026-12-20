@@ -1,0 +1,5 @@
+qa/*.so
+qa/*.err
+qa/build.log
+__pycache__/
+.DS_Store

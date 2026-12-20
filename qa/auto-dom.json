@@ -1,0 +1,598 @@
+{
+  "platform": "Node/jsdom; synthetic URL, layout, hit test and server hints; no external resources",
+  "total": 59,
+  "passed": 59,
+  "failures": [],
+  "rows": [
+    {
+      "name": "独立入口触发，不依赖外部票据",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "不同的合法候选无需匹配来源票据",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "异步显示弹窗及无 input 回填",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "Base32 磁链",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "百分号参数原样保留",
+      "ok": true,
+      "code": "page_ok",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "失败时仅点一次开始",
+      "ok": true,
+      "code": "page_failed",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "网页警告不重试",
+      "ok": true,
+      "code": "page_warning",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "开始后跳转不当作成功",
+      "ok": true,
+      "code": "start_unconfirmed",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "无反馈到期不重试",
+      "ok": true,
+      "code": "start_unconfirmed",
+      "clicks": [
+        1,
+        1
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "配置或参数拒绝 {\"autoStart\":false}",
+      "ok": true,
+      "code": "not_armed",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "配置或参数拒绝 {\"host\":\"com.115.app\"}",
+      "ok": true,
+      "code": "not_armed",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "配置或参数拒绝 {\"id\":\"bad\"}",
+      "ok": true,
+      "code": "not_armed",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "配置或参数拒绝 {\"expiresAtMs\":\"4\"}",
+      "ok": true,
+      "code": "not_armed",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "过期或过长窗口 -1",
+      "ok": true,
+      "code": "expired",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "过期或过长窗口 12500",
+      "ok": true,
+      "code": "expired",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 0",
+      "ok": true,
+      "code": "prompt_timeout",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 1",
+      "ok": true,
+      "code": "prompt_timeout",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 2",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 3",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 4",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 5",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 6",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 7",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 8",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 9",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 10",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 11",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "非单条有效磁链 12",
+      "ok": true,
+      "code": "invalid_magnet",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 http://115.com/lx/",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 https://www.115.com/lx/",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 https://115.com.other/lx/",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 https://115.com:444/lx/",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 https://115.com/other",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 https://115.com/lx/?url=",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 https://115.com/lx/?taskdg=2&url=",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 https://115.com/lx/?taskdg=1&url=x",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "JS限域 https://115.com/lx/?taskdg=1&url=&url=",
+      "ok": true,
+      "code": "wrong_page",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "隐藏页面",
+      "ok": true,
+      "code": "not_visible",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "已有输入不覆盖",
+      "ok": true,
+      "code": "input_not_empty",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "已预填同一磁链也不盲发",
+      "ok": true,
+      "code": "input_not_empty",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "焦点输入让行",
+      "ok": true,
+      "code": "input_unavailable",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "只读输入",
+      "ok": true,
+      "code": "input_unavailable",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "正在添加",
+      "ok": true,
+      "code": "already_busy",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "旧反馈不判为本次结果",
+      "ok": true,
+      "code": "other_notice",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "没有弹窗不读系统剪贴板",
+      "ok": true,
+      "code": "prompt_timeout",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "原生或网页遮挡",
+      "ok": true,
+      "code": "prompt_timeout",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "禁用开始按钮",
+      "ok": true,
+      "code": "prompt_timeout",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "重复弹窗按钮不猜",
+      "ok": true,
+      "code": "prompt_timeout",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "重复添加框不猜",
+      "ok": true,
+      "code": "prompt_timeout",
+      "clicks": [
+        0,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "贴入内容被调换",
+      "ok": true,
+      "code": "value_mismatch",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "贴入多条不发",
+      "ok": true,
+      "code": "value_mismatch",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "贴入后输入框重建",
+      "ok": true,
+      "code": "structure_changed",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "贴入后提示被替换",
+      "ok": true,
+      "code": "prompt_changed",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "用户取消优先",
+      "ok": true,
+      "code": "manual_override",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "贴入后离页",
+      "ok": true,
+      "code": "left_page",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "原生取消可停止",
+      "ok": true,
+      "code": "cancelled",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "粘贴不生效不点开始",
+      "ok": true,
+      "code": "paste_timeout",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "粘贴后空值不发",
+      "ok": true,
+      "code": "paste_timeout",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    },
+    {
+      "name": "开始按钮遮挡不发",
+      "ok": true,
+      "code": "paste_timeout",
+      "clicks": [
+        1,
+        0
+      ],
+      "unsafe": 0
+    }
+  ]
+}
